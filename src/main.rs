@@ -108,9 +108,7 @@ impl Game {
 }
 
 fn execute_cmd(game: &mut Game, cmd: &str) -> io::Result<()> {
-    print!("\r\n");
     execute!(io::stdout(), Clear(ClearType::CurrentLine))?;
-    print!("Command: {}", cmd);
     match cmd {
         "q" => game.exit(),
         _ => {}
@@ -119,7 +117,6 @@ fn execute_cmd(game: &mut Game, cmd: &str) -> io::Result<()> {
 }
 
 fn main() -> io::Result<()> {
-    // Activate the guard. Raw mode is now on.
     let _alt_screen_guard = AlternateScreenGuard::new()?;
     let _guard = RawModeGuard::new()?;
     let _hide_guard = HideGuard::new()?;
@@ -176,22 +173,16 @@ fn main() -> io::Result<()> {
                 match game.mode {
                     Mode::Normal => match code {
                         KeyCode::Char('q') => {
-                            print!("\r\nQuitting...");
                             game.exit();
                         }
                         KeyCode::Char(':') => {
                             game.mode = Mode::Command;
                             command_buffer.clear();
                         }
-                        KeyCode::Char(c) => {
-                            print!("\r\nYou pressed: {}", c);
-                        }
                         _ => {}
                     },
                     Mode::Command => match code {
                         KeyCode::Enter => {
-                            // Process command here
-                            // let final_cmd = command_buffer.clone();
                             game.mode = Mode::Normal;
                             clear_command_pane()?;
                             execute_cmd(&mut game, command_buffer.as_str())?;
